@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Course" ALTER COLUMN "difficultyRate" SET DATA TYPE DOUBLE PRECISION;

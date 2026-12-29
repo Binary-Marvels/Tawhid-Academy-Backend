@@ -1,0 +1,1781 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STUDENT
+  TEACHER
+  SCHEDULER
+  MAIN_SCHEDULER
+  AGENT
+  HR
+  SYSTEM
+  LMS_MANAGER
+}
+
+enum LogAction {
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  USER_ARCHIVED
+  USER_UNARCHIVED
+  DOC_DELETED
+  DOC_ADDED
+  PASSWORD_UPDATED
+  DP_UPDATED
+  SLOT_UPDATED
+  SLOT_CREATED
+  SLOT_DELETED
+  SLOT_TRANSFERED
+  MUSHAF_ENROLLED
+  MUSHAF_COMPLETED
+  MUSHAF_PAGE_COMPLETED
+  MUSHAF_CHAPTER_COMPLETED
+  MUSHAF_JUZ_COMPLETED
+  MUSHAF_HIZB_COMPLETED
+  MUSHAF_VERSE_COMPLETED
+  MUSHAF_PAGE_RETAKE
+  MUSHAF_CHAPTER_RETAKE
+  MUSHAF_JUZ_RETAKE
+  MUSHAF_HIZB_RETAKE
+  MUSHAF_VERSE_RETAKE
+}
+
+enum SlotType {
+  REGULAR
+  DEMO
+  COVER_UP
+  TRAINING
+  INTERVIEW
+  MEETING
+  BREAK
+  LEAVE
+  STUDENT_ON_LEAVE
+  TEACHER_ON_LEAVE
+  FREE
+  NOT_AVAILABLE
+  RAMADAN_BREAK
+}
+
+enum PayType {
+  WAGE
+  SALARY
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum CourseType {
+  ENGLISH
+  ARABIC
+}
+
+enum DurationType {
+  FINITE
+  INFINITE
+}
+
+enum SlotStatus {
+  SCHEDULED
+  COMPLETE
+  STUDENT_NO_SHOW
+  TEACHER_NO_SHOW
+  INCOMPLETE
+  UNAVAILABLE
+  FREE
+  RAMADAN_BREAK
+  RAMADAN_OFF
+}
+
+enum NotificationType {
+  SLOT_CREATED
+  SLOT_DELETED
+  SLOT_UPDATED
+  SLOT_UPCOMING
+  USER_CREATED
+  USER_ARCHIVED
+  USER_UNARCHIVED
+  RATING_REJECTED
+  RATING_RECEIVED
+  TEACHER_EVALUATION
+}
+
+enum SlotHistoryAction {
+  SLOT_CREATED
+  SLOT_UPDATED
+  SLOT_DELETED
+  SLOT_TRANSFERED
+}
+
+enum SubjectType {
+  FLOWISE
+  MANUAL
+}
+
+enum QuestionType {
+  MCQ
+  SHORT_QUESTION
+}
+
+enum QuizType {
+  MCQS
+  HYBRID
+  SHORT_QUESTION
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+  EXPERT
+}
+
+enum QuizAttemptStage {
+  ASSIGNED // Quiz assigned to student
+  ATTEMPTED // Student submitted
+  UNDER_REVIEW // Teacher is reviewing
+  RESULT_ANNOUNCED // Final result announced
+}
+
+enum AssessmentQuestionType {
+  RATING
+  QUESTION
+}
+
+enum AssessmentAttemptStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  SUBMITTED
+  REVIEWED
+}
+
+enum SystemRatingType {
+  GOOD
+  BAD
+  LOVE_IT
+}
+
+enum RatingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LmsLogEntityType {
+  SLOT
+  LESSON_ATTEMPT
+  COURSE_ENROLLMENT
+  QUIZ_ATTEMPT
+  ASSESSMENT_ATTEMPT
+}
+
+enum LmsLogAction {
+  SESSION_STARTED
+  LESSON_STARTED
+  LESSON_COMPLETED
+  DEMO_SESSION_COMPLETED
+  SLIDES_UPDATED
+  QUIZ_ATTEMPT_CREATED
+  COURSE_COMPLETED
+}
+
+enum LearningContentType {
+  ACTIVITY
+  KALMA
+  DUA
+}
+
+enum LearningAttemptStatus {
+  ASSIGNED
+  COMPLETED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum ReferralStatus {
+  PENDING
+  CONTACTED
+  ENROLLED
+  REJECTED
+}
+
+model User {
+  id                        Int                 @id @default(autoincrement())
+  username                  String
+  email                     String?
+  tokenVersion              Int                 @default(0)
+  password                  String
+  role                      UserRole
+  Student                   Student?
+  Scheduler                 Scheduler?
+  Admin                     Admin?
+  LmsManager                LmsManager?
+  Teacher                   Teacher?
+  Agent                     Agent?
+  File                      File?
+  Hr                        Hr?
+  MainScheduler             MainScheduler?
+  Log                       Log[]               @relation(name: "actionBy")
+  performedOn               Log[]               @relation(name: "performedOn")
+  Slot                      Slot[]
+  EmailLog                  EmailLog[]
+  archived                  Boolean             @default(false)
+  NotificationSeen          Notification[]      @relation("seenByUser")
+  Notification              Notification[]      @relation("users")
+  NotificationCreatedBy     Notification[]      @relation("createdBy")
+  CreateTimeNotification    Notification?       @relation("CreateTimeNotification")
+  deleted                   Boolean             @default(false)
+  SlotHistory               SlotHistory[]
+  unsubscribe               Boolean             @default(false)
+  createdAt                 DateTime            @default(now())
+  updatedAt                 DateTime            @updatedAt
+  Subject                   Subject[]
+  Course                    Course[]
+  Unit                      Unit[]
+  Lesson                    Lesson[]
+  Quiz                      Quiz[]
+  DemoCourses               DemoCourse[]
+  ReviewedRetentionBonuses  RetentionBonus[]    @relation("retentionBonusReviewer")
+  GivenRatings              Rating[]            @relation("GivenRatings")
+  ReceivedRatings           Rating[]            @relation("ReceivedRatings")
+  RatingQuestions           RatingQuestion[]    @relation("QuestionCreatedBy")
+  SystemRating              SystemRating?
+  Books                     Book[]
+  lmsLogs                   LmsLog[]
+  Activities                Activity[]
+  Kalmas                    Kalma[]
+  Duas                      Dua[]
+  createdById               Int?
+  createdBy                 User?               @relation("UserCreatedBy", fields: [createdById], references: [id])
+  createdUsers              User[]              @relation("UserCreatedBy")
+  // monthly evaluations: the teacher's own, and the ones staff created
+  TeacherEvaluations        TeacherEvaluation[] @relation("EvaluatedTeacher")
+  CreatedTeacherEvaluations TeacherEvaluation[] @relation("EvaluationCreatedBy")
+}
+
+model Notification {
+  id                  Int                @id @default(autoincrement())
+  description         String
+  type                NotificationType
+  SeenBy              User[]             @relation("seenByUser")
+  Users               User[]             @relation("users")
+  Slot                Slot?              @relation(fields: [slotId], references: [id])
+  slotId              Int?
+  CreatedBy           User               @relation("createdBy", fields: [userId], references: [id])
+  userId              Int
+  CreatedUser         User?              @relation("CreateTimeNotification", fields: [createdUserId], references: [id])
+  createdUserId       Int?               @unique
+  // the review a RATING_RECEIVED notification is about (opens it when clicked)
+  Rating              Rating?            @relation(fields: [ratingId], references: [id])
+  ratingId            Int?
+  // the evaluation a TEACHER_EVALUATION notification is about (opens it when clicked)
+  TeacherEvaluation   TeacherEvaluation? @relation(fields: [teacherEvaluationId], references: [id])
+  teacherEvaluationId Int?
+  deleted             Boolean            @default(false)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+}
+
+model UserTimeInfo {
+  id              Int            @id @default(autoincrement())
+  startTime       Int
+  endTime         Int
+  deleted         Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  Admin           Admin?         @relation(fields: [adminId], references: [id])
+  adminId         Int?
+  LmsManager      LmsManager?    @relation(fields: [lmsManagerId], references: [id])
+  lmsManagerId    Int?
+  Scheduler       Scheduler?     @relation(fields: [schedulerId], references: [id])
+  schedulerId     Int?
+  MainScheduler   MainScheduler? @relation(fields: [mainSchedulerId], references: [id])
+  mainSchedulerId Int?
+  Agent           Agent?         @relation(fields: [agentId], references: [id])
+  agentId         Int?
+  Hr              Hr?            @relation(fields: [hrId], references: [id])
+  hrId            Int?
+  Teacher         Teacher?       @relation(fields: [teacherId], references: [id])
+  teacherId       Int?
+}
+
+model Admin {
+  id             Int            @id @default(autoincrement())
+  firstName      String
+  lastName       String
+  age            Int?
+  phone          String?
+  alternatePhone String?
+  alternateEmail String?
+  shiftTimeStart Float?
+  shiftTimeEnd   Float?
+  timezone       String
+  zoomId         String?
+  UserTimeInfo   UserTimeInfo[]
+  User           User           @relation(fields: [userId], references: [id])
+  userId         Int            @unique
+  deleted        Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model LmsManager {
+  id             Int            @id @default(autoincrement())
+  firstName      String
+  lastName       String
+  age            Int?
+  phone          String?
+  alternatePhone String?
+  alternateEmail String?
+  shiftTimeStart Float?
+  shiftTimeEnd   Float?
+  timezone       String
+  zoomId         String?
+  UserTimeInfo   UserTimeInfo[]
+  User           User           @relation(fields: [userId], references: [id])
+  userId         Int            @unique
+  deleted        Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model Student {
+  id                 Int                 @id @default(autoincrement())
+  firstName          String
+  lastName           String
+  guardianName       String?
+  zoomPassword       String?
+  age                Int?
+  dateOfBirth        DateTime?
+  country            String
+  phone              String
+  alternatePhone     String?
+  additionalNotes    String?
+  alternateEmail     String?
+  currency           String?
+  price              Float?
+  timezone           String
+  converted          Boolean             @default(false)
+  gender             Gender?
+  Teacher            Teacher[]
+  User               User                @relation(fields: [userId], references: [id])
+  userId             Int                 @unique
+  Agent              Agent?              @relation(fields: [agentId], references: [id])
+  agentId            Int?
+  deleted            Boolean             @default(false)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  QuitDetails        QuitDetails[]
+  UnPaidSlot         UnPaidSlot[]
+  TeacherWarning     TeacherWarning[]
+  QuizAttempt        QuizAttempt[]
+  CourseEnrollment   CourseEnrollment[]
+  AssessmentAttempts AssessmentAttempt[]
+  Books              StudentBook[]
+  LearningAttempts   LearningAttempt[]
+  ReferredStudent    ReferredStudent?
+  ReferFriends       ReferAFriend[]
+  RetentionBonuses   RetentionBonus[]
+}
+
+model QuitDetails {
+  id           Int       @id @default(autoincrement())
+  reason       String?
+  quitDate     DateTime?
+  TransferTo   Teacher?  @relation(name: "transferTo", fields: [transferToId], references: [id])
+  Teacher      Teacher?  @relation(name: "teacher", fields: [teacherId], references: [id])
+  Student      Student   @relation(fields: [studentId], references: [id])
+  Slot         Slot      @relation(fields: [slotId], references: [id])
+  deleted      Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  transferToId Int?
+  studentId    Int
+  teacherId    Int?
+  slotId       Int       @unique
+}
+
+model Scheduler {
+  id              Int            @id @default(autoincrement())
+  firstName       String
+  lastName        String
+  fatherName      String?
+  age             Int?
+  phone           String
+  alternatePhone  String?
+  additionalNotes String?
+  alternateEmail  String?
+  hiringDate      DateTime
+  timezone        String
+  qualification   String?
+  skills          String[]
+  shiftTimeStart  Float?
+  shiftTimeEnd    Float?
+  salary          Float?
+  zoomId          String?
+  UserTimeInfo    UserTimeInfo[]
+  MainScheduler   MainScheduler? @relation(fields: [mainSchedulerId], references: [id])
+  mainSchedulerId Int?
+  File            File[]
+  Teacher         Teacher[]
+  User            User           @relation(fields: [userId], references: [id])
+  userId          Int            @unique
+  deleted         Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  BankDetail      BankDetail?
+}
+
+model MainScheduler {
+  id              Int            @id @default(autoincrement())
+  firstName       String
+  lastName        String
+  fatherName      String?
+  age             Int?
+  timezone        String
+  phone           String
+  alternatePhone  String?
+  alternateEmail  String?
+  additionalNotes String?
+  hiringDate      DateTime
+  qualification   String?
+  skills          String[]
+  shiftTimeStart  Float?
+  shiftTimeEnd    Float?
+  salary          Float?
+  zoomId          String?
+  UserTimeInfo    UserTimeInfo[]
+  Scheduler       Scheduler[]
+  File            File[]
+  User            User           @relation(fields: [userId], references: [id])
+  userId          Int            @unique
+  deleted         Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  BankDetail      BankDetail?
+}
+
+model Agent {
+  id              Int            @id @default(autoincrement())
+  firstName       String
+  lastName        String
+  fatherName      String?
+  age             Int?
+  phone           String
+  timezone        String
+  alternatePhone  String?
+  alternateEmail  String?
+  hiringDate      DateTime
+  qualification   String?
+  skills          String[]
+  shiftTimeStart  Float?
+  shiftTimeEnd    Float?
+  additionalNotes String?
+  salary          Float?
+  zoomId          String?
+  UserTimeInfo    UserTimeInfo[]
+  Student         Student[]
+  File            File[]
+  User            User           @relation(fields: [userId], references: [id])
+  userId          Int            @unique
+  deleted         Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  BankDetail      BankDetail?
+}
+
+model Hr {
+  id              Int            @id @default(autoincrement())
+  firstName       String
+  lastName        String
+  fatherName      String?
+  age             Int?
+  phone           String
+  alternatePhone  String?
+  alternateEmail  String?
+  hiringDate      DateTime
+  salary          Float?
+  timezone        String
+  qualification   String?
+  skills          String[]
+  shiftTimeStart  Float?
+  shiftTimeEnd    Float?
+  additionalNotes String?
+  zoomId          String?
+  UserTimeInfo    UserTimeInfo[]
+  File            File[]
+  User            User           @relation(fields: [userId], references: [id])
+  userId          Int            @unique
+  deleted         Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  BankDetail      BankDetail?
+}
+
+model Teacher {
+  id                     Int                 @id @default(autoincrement())
+  firstName              String
+  lastName               String
+  fatherName             String?
+  age                    Int?
+  phone                  String
+  alternatePhone         String?
+  dateOfBirth            DateTime?
+  alternateEmail         String?
+  additionalNotes        String?
+  country                String?
+  timezone               String
+  hiringDate             DateTime
+  qualification          String?
+  skills                 String[]
+  availableTimeStart     Float?
+  availableTimeEnd       Float?
+  PayType                PayType             @default(WAGE)
+  wageRate               String?
+  zoomId                 String?
+  File                   File[]
+  Student                Student[]
+  Course                 Course[]
+  mushafId               Int?
+  Mushaf                 Mushaf?             @relation(fields: [mushafId], references: [id])
+  UserTimeInfo           UserTimeInfo[]
+  bio                    String?
+  aboutMe                String?
+  languages              String[]
+  experience             String?
+  subjects               String[]
+  Scheduler              Scheduler?          @relation(fields: [schedulerId], references: [id])
+  schedulerId            Int?
+  User                   User                @relation(fields: [userId], references: [id])
+  userId                 Int                 @unique
+  BankDetail             BankDetail?
+  TransferredTo          QuitDetails[]       @relation("transferTo")
+  deleted                Boolean             @default(false)
+  isFeatured             Boolean?            @default(false)
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+  QuitDetail             QuitDetails[]       @relation("teacher")
+  UnPaidSlot             UnPaidSlot[]
+  TeacherWarning         TeacherWarning[]
+  CheckedQuiz            QuizAttempt[]
+  RetentionBonuses       RetentionBonus[]
+  CheckQuizRequest       CheckQuizRequest[]
+  CourseEnrollment       CourseEnrollment[]
+  LessonAttempt          LessonAttempt[]     @relation("coverupTeacher")
+  AssessmentAttempts     AssessmentAttempt[]
+  DemoCourse             DemoCourse[]
+  teacherLessonAttempts  LessonAttempt[]     @relation("lessonAttempt")
+  LearningAttempts       LearningAttempt[]
+  TeacherCoverupVerses   VerseAttempt[]      @relation("coverupVerseTeacher")
+  TeacherCompletedVerses VerseAttempt[]      @relation("verseAttemptTeacher")
+}
+
+model UnPaidSlot {
+  id        Int      @id @default(autoincrement())
+  reason    String
+  popupView Boolean  @default(true)
+  Slot      Slot     @relation(fields: [slotId], references: [id])
+  Teacher   Teacher  @relation(fields: [teacherId], references: [id])
+  Student   Student  @relation(fields: [studentId], references: [id])
+  deleted   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  slotId    Int      @unique
+  teacherId Int
+  studentId Int
+}
+
+model TeacherWarning {
+  id        Int      @id @default(autoincrement())
+  reason    String
+  remarks   String?
+  popupView Boolean  @default(true)
+  final     Boolean  @default(false)
+  Slot      Slot     @relation(fields: [slotId], references: [id])
+  Teacher   Teacher  @relation(fields: [teacherId], references: [id])
+  Student   Student  @relation(fields: [studentId], references: [id])
+  deleted   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  slotId    Int
+  teacherId Int
+  studentId Int
+}
+
+model BankDetail {
+  id              Int            @id @default(autoincrement())
+  accountTitle    String
+  bankName        String
+  iban            String
+  Teacher         Teacher?       @relation(fields: [teacherId], references: [id])
+  Agent           Agent?         @relation(fields: [agentId], references: [id])
+  Scheduler       Scheduler?     @relation(fields: [schedulerId], references: [id])
+  MainScheduler   MainScheduler? @relation(fields: [mainSchedulerId], references: [id])
+  Hr              Hr?            @relation(fields: [hrId], references: [id])
+  deleted         Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  teacherId       Int?           @unique
+  agentId         Int?           @unique
+  schedulerId     Int?           @unique
+  mainSchedulerId Int?           @unique
+  hrId            Int?           @unique
+}
+
+model File {
+  id                     Int            @id @default(autoincrement())
+  url                    String
+  mimeType               String
+  User                   User?          @relation(fields: [userId], references: [id])
+  userId                 Int?           @unique
+  Teacher                Teacher?       @relation(fields: [teacherId], references: [id])
+  teacherId              Int?
+  Scheduler              Scheduler?     @relation(fields: [schedulerId], references: [id])
+  schedulerId            Int?
+  Agent                  Agent?         @relation(fields: [agentId], references: [id])
+  agentId                Int?
+  Hr                     Hr?            @relation(fields: [hrId], references: [id])
+  hrId                   Int?
+  MainScheduler          MainScheduler? @relation(fields: [mainSchedulerId], references: [id])
+  mainSchedulerId        Int?
+  CourseIllustration     Course?        @relation("CourseIllustration")
+  CourseDocument         Course?        @relation("CourseDocument", fields: [courseId], references: [id])
+  courseId               Int?
+  SubjectIllustration    Subject?       @relation("SubjectIllustration")
+  deleted                Boolean        @default(false)
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+  UnitIllustration       Unit?          @relation("UnitIllustration")
+  UnitDocument           Unit?          @relation("UnitDocument", fields: [unitDocumentId], references: [id])
+  unitDocumentId         Int?
+  Question               Question?
+  Answer                 Option?
+  LessonIllustration     Lesson?        @relation("lessonIllustration")
+  LessonSlides           Lesson?        @relation("lessonSlides")
+  DemoCourseSlides       DemoCourse?    @relation("demoCourseSlides")
+  LessonDocument         Lesson?        @relation("lessonDocument", fields: [lessonDocumentId], references: [id])
+  lessonDocumentId       Int?
+  Quiz                   Quiz[]
+  StudentNotes           Lesson?        @relation("studentNote", fields: [studentNotesId], references: [id])
+  studentNotesId         Int?
+  LessonVideo            Lesson?        @relation("lessonVideo")
+  DemoCourseIllustration DemoCourse?    @relation("DemoCourseIllustration")
+  DemoCourse             DemoCourse?    @relation(name: "DemoCourseDocument", fields: [demoCourseId], references: [id])
+  demoCourseId           Int?
+  BookImage              Book?          @relation("bookImage")
+  BookFile               Book?          @relation("bookFile")
+  Activity               Activity?
+  kalma                  Kalma?         @relation("kalmaImage")
+  dua                    Dua?           @relation("duaImage")
+  KalmaAudio             Kalma?         @relation("kalmaAudio")
+  DuaAudio               Dua?           @relation("duaAudio")
+  mushaf                 Mushaf?
+}
+
+model Log {
+  id          Int       @id @default(autoincrement())
+  description String
+  action      LogAction
+  actionBy    User      @relation(name: "actionBy", fields: [userId], references: [id])
+  userId      Int
+  performedOn User[]    @relation(name: "performedOn")
+  deleted     Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model SlotTimeInfo {
+  id        Int      @id @default(autoincrement())
+  startTime Int
+  endTime   Int
+  deleted   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Slot      Slot?    @relation(fields: [slotId], references: [id])
+  slotId    Int?
+}
+
+model Slot {
+  id                  Int                @id @default(autoincrement())
+  backgroundColor     String
+  borderColor         String
+  zoomlink            String?
+  SlotTimeInfo        SlotTimeInfo[]
+  addDate             DateTime
+  isParent            Boolean            @default(false)
+  addTimeStart        DateTime
+  addTimeEnd          DateTime
+  rRuleEnd            DateTime?
+  reason              String?
+  timeStartInMin      Float
+  timeEndInMin        Float
+  converted           Boolean            @default(false)
+  timezone            String
+  status              SlotStatus         @default(SCHEDULED)
+  slotType            SlotType
+  User                User[]
+  Course              Course?            @relation(fields: [courseId], references: [id])
+  courseId            Int?
+  repeat              String
+  duration            String?
+  notes               String?
+  lateMinutes         Int?
+  Notification        Notification[]
+  Parent              Slot?              @relation("ParentChild", fields: [parentId], references: [id])
+  parentId            Int?
+  RootParent          Slot?              @relation("RootParent", fields: [rootParentId], references: [id])
+  rootParentId        Int?
+  RootChildren        Slot[]             @relation("RootParent")
+  Children            Slot[]             @relation("ParentChild")
+  History             SlotHistory[]
+  deleted             Boolean            @default(false)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  QuitDetails         QuitDetails?
+  UnPaidSlot          UnPaidSlot?
+  TeacherWarning      TeacherWarning[]
+  LessonAttempt       LessonAttempt[]
+  DemoCourse          DemoCourse?        @relation(fields: [demoCourseId], references: [id])
+  demoCourseId        Int?
+  Mushaf              Mushaf?            @relation(fields: [mushafId], references: [id])
+  mushafId            Int?
+  AssessmentAttempt   AssessmentAttempt? @relation(fields: [assessmentAttemptId], references: [id])
+  assessmentAttemptId Int?               @unique
+  LearningAttempts    LearningAttempt[]
+  VerseAttempts       VerseAttempt[]
+
+  @@index([addTimeStart, rRuleEnd])
+  @@index([deleted, addTimeStart])
+  @@index([courseId, addTimeStart])
+}
+
+model Course {
+  id             Int                @id @default(autoincrement())
+  title          String
+  Slot           Slot[]
+  Teacher        Teacher[]
+  Subject        Subject?           @relation(fields: [subjectId], references: [id])
+  subjectId      Int?
+  recAge         String?
+  type           CourseType         @default(ARABIC)
+  durationType   DurationType       @default(INFINITE)
+  costPerMonth   Float?
+  PreReqCourse   Course?            @relation("CoursePrereq", fields: [courseId], references: [id])
+  courseId       Int?
+  difficultyRate Float?
+  difficulty     Difficulty?
+  description    String?
+  duration       String?
+  Courses        Course[]           @relation("CoursePrereq")
+  Illustration   File?              @relation("CourseIllustration", fields: [illustrationId], references: [id])
+  illustrationId Int?               @unique
+  Document       File[]             @relation("CourseDocument")
+  level          Int?
+  Unit           Unit[]
+  deleted        Boolean            @default(false)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  CreatedBy      User?              @relation(fields: [userId], references: [id])
+  userId         Int?
+  UnitSequence   UnitSequence[]
+  CourseSequence CourseSequence?
+  Enrollment     CourseEnrollment[]
+  DemoCourses    DemoCourse[]
+}
+
+model CourseEnrollment {
+  id               Int                @id @default(autoincrement())
+  Student          Student            @relation(fields: [studentId], references: [id])
+  studentId        Int
+  Course           Course?            @relation(fields: [courseId], references: [id])
+  courseId         Int?
+  Teacher          Teacher?           @relation(fields: [teacherId], references: [id])
+  teacherId        Int?
+  LessonAttempt    LessonAttempt[]
+  isCompleted      Boolean            @default(false)
+  isSkipped        Boolean            @default(false)
+  completeAt       DateTime?
+  reason           String?
+  deleted          Boolean            @default(false)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  DemoCourse       DemoCourse?        @relation(fields: [demoCourseId], references: [id])
+  demoCourseId     Int?
+  Mushaf           Mushaf?            @relation(fields: [mushafId], references: [id])
+  mushafId         Int?
+  BookMarkedVerses BookMarkedVerses[]
+  VerseAttempts    VerseAttempt[]
+  MushafProgress   MushafProgress?
+}
+
+model LessonAttempt {
+  id                 Int               @id @default(autoincrement())
+  Lesson             Lesson            @relation(fields: [lessonId], references: [id])
+  lessonId           Int
+  Unit               Unit              @relation(fields: [unitId], references: [id])
+  unitId             Int
+  completedSlides    Int?
+  Slot               Slot[]
+  CourseEnrollment   CourseEnrollment  @relation(fields: [courseEnrollmentId], references: [id])
+  courseEnrollmentId Int
+  SessionNotes       SessionNote[]
+  CoverUpTeacher     Teacher?          @relation("coverupTeacher", fields: [coverUpTeacherId], references: [id])
+  coverUpTeacherId   Int?
+  Teacher            Teacher?          @relation("lessonAttempt", fields: [teacherId], references: [id])
+  teacherId          Int?
+  isCompleted        Boolean           @default(false)
+  isSkipped          Boolean           @default(false)
+  reason             String?
+  deleted            Boolean           @default(false)
+  updatedAt          DateTime          @updatedAt
+  createdAt          DateTime          @default(now())
+  QuizAttempt        QuizAttempt[]
+  LearningAttempts   LearningAttempt[]
+}
+
+model BookMarkedVerses {
+  id                 Int              @id @default(autoincrement())
+  VerseKey           String
+  courseEnrollmentId Int
+  CourseEnrollment   CourseEnrollment @relation(fields: [courseEnrollmentId], references: [id], onDelete: Cascade)
+  chapterId          Int?
+  Chapter            Chapter?         @relation(fields: [chapterId], references: [id])
+  juzId              Int?
+  Juz                Juz?             @relation(fields: [juzId], references: [id])
+  hizbId             Int?
+  Hizb               Hizb?            @relation(fields: [hizbId], references: [id])
+  pageId             String?
+  Page               MushafPage?      @relation(fields: [pageId], references: [id])
+  deleted            Boolean          @default(false)
+  updatedAt          DateTime         @updatedAt
+  createdAt          DateTime         @default(now())
+}
+
+model VerseAttempt {
+  id                 Int              @id @default(autoincrement())
+  courseEnrollmentId Int
+  completedAt        DateTime         @default(now())
+  CourseEnrollment   CourseEnrollment @relation(fields: [courseEnrollmentId], references: [id], onDelete: Cascade)
+  VerseKey           String
+  CoverUpTeacher     Teacher?         @relation("coverupVerseTeacher", fields: [coverUpTeacherId], references: [id])
+  coverUpTeacherId   Int?
+  Teacher            Teacher?         @relation("verseAttemptTeacher", fields: [teacherId], references: [id])
+  teacherId          Int?
+  Slot               Slot[]
+  chapterId          Int?
+  Chapter            Chapter?         @relation(fields: [chapterId], references: [id])
+  juzId              Int?
+  Juz                Juz?             @relation(fields: [juzId], references: [id])
+  hizbId             Int?
+  Hizb               Hizb?            @relation(fields: [hizbId], references: [id])
+  pageId             String?
+  Page               MushafPage?      @relation(fields: [pageId], references: [id])
+  deleted            Boolean          @default(false)
+  updatedAt          DateTime         @updatedAt
+  createdAt          DateTime         @default(now())
+
+  @@index([courseEnrollmentId])
+  @@index([chapterId])
+  @@index([juzId])
+  @@index([hizbId])
+  @@index([pageId])
+}
+
+model SlotHistory {
+  id          Int               @id @default(autoincrement())
+  User        User              @relation(fields: [userId], references: [id])
+  userId      Int
+  Slot        Slot              @relation(fields: [slotId], references: [id])
+  slotId      Int
+  action      SlotHistoryAction
+  description String
+  deleted     Boolean           @default(false)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model EmailLog {
+  id          Int         @id @default(autoincrement())
+  receipt     String
+  subject     String
+  status      EmailStatus
+  User        User        @relation(fields: [userId], references: [id])
+  userId      Int
+  errorReason String?
+  deleted     Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Subject {
+  id                 Int                 @id @default(autoincrement())
+  title              String
+  type               SubjectType
+  descriptions       String
+  deleted            Boolean             @default(false)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  Course             Course[]
+  CreatedBy          User?               @relation(fields: [userId], references: [id])
+  userId             Int?
+  Illustration       File?               @relation("SubjectIllustration", fields: [illustrationId], references: [id])
+  illustrationId     Int?                @unique
+  CourseSequence     CourseSequence[]
+  TeacherEvaluations TeacherEvaluation[]
+}
+
+model Unit {
+  id               Int                @id @default(autoincrement())
+  title            String
+  Course           Course[]
+  description      String?
+  PreReqUnit       Unit?              @relation("UnitPrereq", fields: [unitId], references: [id])
+  unitId           Int?
+  Unit             Unit[]             @relation("UnitPrereq")
+  deleted          Boolean            @default(false)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  Illustration     File?              @relation("UnitIllustration", fields: [illustrationId], references: [id])
+  illustrationId   Int?               @unique
+  Document         File[]             @relation("UnitDocument")
+  difficulty       Difficulty?
+  Lesson           Lesson[]
+  Quiz             Quiz[]
+  CreatedBy        User?              @relation(fields: [userId], references: [id])
+  userId           Int?
+  UnitSequence     UnitSequence[]
+  LessonSequence   LessonSequence[]
+  UnitQuizSequence UnitQuizSequence[]
+  AttemptUnit      LessonAttempt[]
+}
+
+model Lesson {
+  id                 Int                      @id @default(autoincrement())
+  title              String
+  timeDuration       String
+  slideDeck          String?
+  noOfSlides         Int?
+  Slides             File?                    @relation("lessonSlides", fields: [slidesId], references: [id])
+  slidesId           Int?                     @unique
+  PreReqLesson       Lesson?                  @relation("lessonPrereq", fields: [lessonId], references: [id])
+  lessonId           Int?
+  Lesson             Lesson[]                 @relation("lessonPrereq")
+  difficulty         Difficulty?
+  description        String?
+  detail             String?
+  Unit               Unit[]
+  Illustration       File?                    @relation("lessonIllustration", fields: [illustrationId], references: [id])
+  illustrationId     Int?                     @unique
+  LessonVideo        File?                    @relation("lessonVideo", fields: [lessonVideoId], references: [id])
+  lessonVideoId      Int?                     @unique
+  Document           File[]                   @relation("lessonDocument")
+  teacherNotes       String                   @default("")
+  StudentNotes       File[]                   @relation("studentNote")
+  deleted            Boolean                  @default(false)
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  Quiz               Quiz[]
+  LessonAttempt      LessonAttempt[]
+  CreatedBy          User?                    @relation(fields: [userId], references: [id])
+  userId             Int?
+  LessonSequence     LessonSequence[]
+  LessonQuizSequence LessonQuizSequence[]
+  ActivitySequence   ActivityLessonSequence[]
+}
+
+model Quiz {
+  id                 Int                  @id @default(autoincrement())
+  title              String?
+  duration           String?
+  description        String?
+  Image              File?                @relation(fields: [imageId], references: [id])
+  imageId            Int?
+  type               QuizType
+  Unit               Unit[]
+  Lesson             Lesson[]
+  Question           Question[]
+  deleted            Boolean              @default(false)
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  QuizAttempt        QuizAttempt[]
+  CreatedBy          User?                @relation(fields: [userId], references: [id])
+  userId             Int?
+  difficulty         Difficulty?
+  LessonQuizSequence LessonQuizSequence[]
+  UnitQuizSequence   UnitQuizSequence[]
+}
+
+model Question {
+  id            Int             @id @default(autoincrement())
+  title         String?
+  type          QuestionType
+  marks         Float
+  Image         File?           @relation(fields: [fileId], references: [id])
+  fileId        Int?            @unique
+  Options       Option[]
+  deleted       Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  Quiz          Quiz?           @relation(fields: [quizId], references: [id])
+  quizId        Int?
+  AnswerAttempt AnswerAttempt[]
+}
+
+model Option {
+  id            Int             @id @default(autoincrement())
+  title         String?
+  sequence      Int?
+  Image         File?           @relation(fields: [fileId], references: [id])
+  fileId        Int?            @unique
+  isCorrect     Boolean?        @default(false)
+  Question      Question?       @relation(fields: [questionId], references: [id])
+  questionId    Int?
+  AnswerAttempt AnswerAttempt[]
+  deleted       Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model QuizAttempt {
+  id               Int               @id @default(autoincrement())
+  Quiz             Quiz              @relation(fields: [quizId], references: [id])
+  quizId           Int
+  Student          Student           @relation(fields: [studentId], references: [id])
+  studentId        Int
+  Teacher          Teacher?          @relation(fields: [teacherId], references: [id])
+  teacherId        Int?
+  AnswerAttempts   AnswerAttempt[]
+  LessonAttempt    LessonAttempt?    @relation(fields: [lessonAttemptId], references: [id])
+  lessonAttemptId  Int?
+  attemptedAt      DateTime?
+  status           QuizAttemptStage  @default(ASSIGNED)
+  isSkipped        Boolean           @default(false)
+  startedAt        DateTime?
+  endedAt          DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  CheckQuizRequest CheckQuizRequest?
+}
+
+model AnswerAttempt {
+  id               Int         @id @default(autoincrement())
+  Question         Question    @relation(fields: [questionId], references: [id])
+  questionId       Int
+  selectedAnswer   Option?     @relation(fields: [selectedAnswerId], references: [id])
+  selectedAnswerId Int?
+  // For hybrid or open-ended answers, you might store the student's response directly.
+  answer           String?
+  remarks          String?
+  obtainedMarks    Float?
+  QuizAttempt      QuizAttempt @relation(fields: [quizAttemptId], references: [id])
+  quizAttemptId    Int
+  startedAt        DateTime?
+  endedAt          DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}
+
+model CheckQuizRequest {
+  id            Int         @id @default(autoincrement())
+  QuizAttempt   QuizAttempt @relation(fields: [quizAttemptId], references: [id])
+  quizAttemptId Int         @unique
+  Teacher       Teacher     @relation(fields: [teacherId], references: [id])
+  teacherId     Int
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model CourseSequence {
+  id        Int      @id @default(autoincrement())
+  Subject   Subject  @relation(fields: [subjectId], references: [id])
+  subjectId Int
+  Course    Course   @relation(fields: [courseId], references: [id])
+  courseId  Int      @unique
+  sequence  Int
+  deleted   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Course ↔ Unit (with sequence)
+model UnitSequence {
+  id        Int      @id @default(autoincrement())
+  Course    Course   @relation(fields: [courseId], references: [id])
+  courseId  Int
+  Unit      Unit     @relation(fields: [unitId], references: [id])
+  unitId    Int
+  sequence  Int
+  deleted   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([courseId, unitId])
+}
+
+// Unit ↔ Lesson (with sequence)
+model LessonSequence {
+  id        Int      @id @default(autoincrement())
+  Unit      Unit     @relation(fields: [unitId], references: [id])
+  unitId    Int
+  Lesson    Lesson   @relation(fields: [lessonId], references: [id])
+  lessonId  Int
+  sequence  Int
+  deleted   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([unitId, lessonId])
+}
+
+// Lesson ↔ Quiz (with sequence)
+model LessonQuizSequence {
+  id        Int      @id @default(autoincrement())
+  Lesson    Lesson   @relation(fields: [lessonId], references: [id])
+  lessonId  Int
+  Quiz      Quiz     @relation(fields: [quizId], references: [id])
+  quizId    Int
+  sequence  Int
+  deleted   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([lessonId, quizId])
+}
+
+// Unit ↔ Quiz (with sequence)
+model UnitQuizSequence {
+  id        Int      @id @default(autoincrement())
+  Unit      Unit     @relation(fields: [unitId], references: [id])
+  unitId    Int
+  Quiz      Quiz     @relation(fields: [quizId], references: [id])
+  quizId    Int
+  sequence  Int
+  deleted   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([unitId, quizId])
+}
+
+model SessionNote {
+  id              Int            @id @default(autoincrement())
+  title           String
+  description     String
+  tag             String
+  deleted         Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  LessonAttempt   LessonAttempt? @relation(fields: [lessonAttemptId], references: [id])
+  lessonAttemptId Int?
+}
+
+model DemoCourse {
+  id                 Int                @id @default(autoincrement())
+  title              String
+  Slot               Slot[]
+  Teacher            Teacher[]
+  recAge             String?
+  difficulty         Difficulty?
+  description        String
+  teacherNotes       String?
+  Course             Course             @relation(fields: [courseId], references: [id])
+  courseId           Int
+  Illustration       File?              @relation("DemoCourseIllustration", fields: [illustrationId], references: [id])
+  illustrationId     Int?               @unique
+  Document           File[]             @relation("DemoCourseDocument")
+  slideDeck          String?
+  noOfSlides         Int?
+  DemoCourseSlides   File?              @relation("demoCourseSlides", fields: [demoCourseSlidesId], references: [id])
+  demoCourseSlidesId Int?               @unique
+  deleted            Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  CreatedBy          User?              @relation(fields: [userId], references: [id])
+  userId             Int?
+  Enrollment         CourseEnrollment[]
+  Assessments        Assessment?
+  Activity           Activity[]
+}
+
+model Assessment {
+  id                 Int                  @id @default(autoincrement())
+  title              String
+  Questions          AssessmentQuestion[]
+  AssessmentAttempts AssessmentAttempt[]
+  deleted            Boolean              @default(false)
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  DemoCourse         DemoCourse           @relation(fields: [demoCourseId], references: [id])
+  demoCourseId       Int                  @unique
+}
+
+model AssessmentQuestion {
+  id           Int                    @id @default(autoincrement())
+  title        String
+  rating       Int?
+  type         AssessmentQuestionType
+  sequence     Int
+  Assessment   Assessment             @relation(fields: [assessmentId], references: [id])
+  assessmentId Int
+  Answers      AssessmentAnswer[]
+  deleted      Boolean                @default(false)
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+}
+
+model AssessmentAttempt {
+  id              Int                     @id @default(autoincrement())
+  Assessment      Assessment              @relation(fields: [assessmentId], references: [id])
+  assessmentId    Int
+  Student         Student                 @relation(fields: [studentId], references: [id])
+  studentId       Int
+  status          AssessmentAttemptStatus @default(NOT_STARTED)
+  Answers         AssessmentAnswer[]
+  ReviewedBy      Teacher?                @relation(fields: [teacherId], references: [id])
+  Slot            Slot?
+  completedSlides Int?
+  teacherId       Int?
+  deleted         Boolean                 @default(false)
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+}
+
+model AssessmentAnswer {
+  id                   Int                @id @default(autoincrement())
+  AssessmentAttempt    AssessmentAttempt  @relation(fields: [assessmentAttemptId], references: [id])
+  assessmentAttemptId  Int
+  AssessmentQuestion   AssessmentQuestion @relation(fields: [assessmentQuestionId], references: [id])
+  assessmentQuestionId Int
+  textAnswer           String?
+  ratingValue          Int?
+  deleted              Boolean            @default(false)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  @@unique([assessmentAttemptId, assessmentQuestionId])
+}
+
+model RatingQuestion {
+  id          Int            @id @default(autoincrement())
+  question    String
+  CreatedBy   User           @relation("QuestionCreatedBy", fields: [createdById], references: [id])
+  createdById Int
+  Answers     RatingAnswer[]
+  deleted     Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model Rating {
+  id            Int            @id @default(autoincrement())
+  comment       String?
+  FromUser      User           @relation("GivenRatings", fields: [fromUserId], references: [id])
+  fromUserId    Int
+  ToUser        User           @relation("ReceivedRatings", fields: [toUserId], references: [id])
+  toUserId      Int
+  status        RatingStatus   @default(PENDING)
+  RatingAnswers RatingAnswer[]
+  Notifications Notification[]
+  deleted       Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+// Quran Teacher Monthly Evaluation questions, grouped into sections. Admin / LMS
+// Manager / HR can add, edit, reorder and remove them; each has its own max score.
+model EvaluationSection {
+  id        Int                  @id @default(autoincrement())
+  title     String
+  sequence  Int                  @default(0)
+  Questions EvaluationQuestion[]
+  deleted   Boolean              @default(false)
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+}
+
+enum EvaluationQuestionType {
+  RATING
+  TEXT
+}
+
+model EvaluationQuestion {
+  id          Int                    @id @default(autoincrement())
+  Section     EvaluationSection      @relation(fields: [sectionId], references: [id])
+  sectionId   Int
+  title       String
+  description String?
+  // RATING: scored from 1 to maxScore; TEXT: written feedback, no score
+  type        EvaluationQuestionType @default(RATING)
+  // scored from 1 to maxScore (0 for TEXT questions)
+  maxScore    Int                    @default(5)
+  sequence    Int                    @default(0)
+  deleted     Boolean                @default(false)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+}
+
+// A teacher's monthly evaluation, published to the teacher straight away; only
+// its creator can amend it. A teacher can have several in a month (one per
+// course/subject).
+model TeacherEvaluation {
+  id                 Int            @id @default(autoincrement())
+  Teacher            User           @relation("EvaluatedTeacher", fields: [teacherUserId], references: [id])
+  teacherUserId      Int
+  CreatedBy          User           @relation("EvaluationCreatedBy", fields: [createdById], references: [id])
+  createdById        Int
+  // first day of the evaluated month
+  month              DateTime       @db.Date
+  // display text of the class: "<subject>: <course>, <course>"
+  levelClass         String?
+  Subject            Subject?       @relation(fields: [subjectId], references: [id])
+  subjectId          Int?
+  // the courses (and Mushaf) evaluated, as named when it was evaluated:
+  // [{ type: "COURSE" | "MUSHAF", id, title }]
+  courses            Json?
+  // the questions as they were when it was evaluated, with their scores, so later
+  // question edits never change it:
+  // [{ questionId, sectionId, sectionTitle, title, description, type, maxScore, score, text }]
+  // (no type = RATING; TEXT answers have maxScore 0, score 0 and the written text)
+  answers            Json
+  totalScore         Int
+  maxTotal           Int
+  keyStrength        String?
+  areaForImprovement String?
+  Notifications      Notification[]
+  deleted            Boolean        @default(false)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  @@index([teacherUserId, month])
+}
+
+model RatingAnswer {
+  id         Int            @id @default(autoincrement())
+  Rating     Rating         @relation(fields: [ratingId], references: [id])
+  ratingId   Int
+  Question   RatingQuestion @relation(fields: [questionId], references: [id])
+  questionId Int
+  value      Int
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+}
+
+model SystemRating {
+  id        Int              @id @default(autoincrement())
+  User      User             @relation(fields: [userId], references: [id])
+  userId    Int              @unique
+  type      SystemRatingType
+  comment   String?
+  deleted   Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+}
+
+model Book {
+  id           Int           @id @default(autoincrement())
+  title        String
+  description  String
+  Image        File          @relation("bookImage", fields: [imageId], references: [id])
+  imageId      Int           @unique
+  File         File          @relation("bookFile", fields: [fileId], references: [id])
+  fileId       Int           @unique
+  totalPages   Int?
+  deleted      Boolean       @default(false)
+  StudentBooks StudentBook[]
+  CreatedBy    User?         @relation(fields: [userId], references: [id])
+  userId       Int?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model StudentBook {
+  id           Int       @id @default(autoincrement())
+  Student      Student   @relation(fields: [studentId], references: [id])
+  studentId    Int
+  Book         Book      @relation(fields: [bookId], references: [id])
+  bookId       Int
+  lastReadPage Int?
+  isCurrent    Boolean   @default(false)
+  isCompleted  Boolean   @default(false)
+  isSaved      Boolean   @default(false)
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model LmsLog {
+  id          Int              @id @default(autoincrement())
+  entityType  LmsLogEntityType
+  entityId    Int
+  action      LmsLogAction
+  actionBy    Int
+  ActionUser  User             @relation(fields: [actionBy], references: [id])
+  description String
+  deleted     Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([entityType, entityId])
+  @@index([actionBy])
+}
+
+model ActivityLessonSequence {
+  id         Int      @id @default(autoincrement())
+  Lesson     Lesson   @relation(fields: [lessonId], references: [id])
+  lessonId   Int
+  Activity   Activity @relation(fields: [activityId], references: [id])
+  activityId Int
+  sequence   Int
+  deleted    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([lessonId, activityId])
+}
+
+model Activity {
+  id                 Int                      @id @default(autoincrement())
+  title              String?
+  description        String?
+  tag                String?
+  point              Int
+  embeddedIframeHtml String
+  ActivitySequence   ActivityLessonSequence[]
+  Createdby          User?                    @relation(fields: [createdbyId], references: [id])
+  createdbyId        Int?
+  Image              File?                    @relation(fields: [imageId], references: [id])
+  imageId            Int?                     @unique
+  deleted            Boolean                  @default(false)
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  ActivityAttempts   LearningAttempt[]
+  // demo courses whose sessions show this activity
+  DemoCourse         DemoCourse[]
+}
+
+model Kalma {
+  id              Int               @id @default(autoincrement())
+  title           String
+  translation     String
+  arabic          String
+  sequence        Int
+  point           Int
+  Image           File              @relation("kalmaImage", fields: [imageId], references: [id])
+  imageId         Int               @unique
+  // shown on the Dua's / Kalma's lesson screen
+  subtitle        String?
+  transliteration String?
+  Audio           File?             @relation("kalmaAudio", fields: [audioId], references: [id])
+  audioId         Int?              @unique
+  deleted         Boolean           @default(false)
+  CreatedBy       User?             @relation(fields: [userId], references: [id])
+  userId          Int?
+  KalmaAttempts   LearningAttempt[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+model Dua {
+  id              Int               @id @default(autoincrement())
+  title           String
+  translation     String
+  arabic          String
+  point           Int
+  sequence        Int
+  Image           File              @relation("duaImage", fields: [imageId], references: [id])
+  imageId         Int               @unique
+  // shown on the Dua's / Kalma's lesson screen
+  subtitle        String?
+  transliteration String?
+  Audio           File?             @relation("duaAudio", fields: [audioId], references: [id])
+  audioId         Int?              @unique
+  deleted         Boolean           @default(false)
+  CreatedBy       User?             @relation(fields: [userId], references: [id])
+  userId          Int?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  DuaAttempts     LearningAttempt[]
+}
+
+model LearningAttempt {
+  id              Int                   @id @default(autoincrement())
+  contentType     LearningContentType
+  Activity        Activity?             @relation(fields: [activityId], references: [id])
+  activityId      Int?
+  Kalma           Kalma?                @relation(fields: [kalmaId], references: [id])
+  kalmaId         Int?
+  Dua             Dua?                  @relation(fields: [duaId], references: [id])
+  duaId           Int?
+  Student         Student               @relation(fields: [studentId], references: [id])
+  studentId       Int
+  Teacher         Teacher?              @relation(fields: [teacherId], references: [id])
+  teacherId       Int?
+  status          LearningAttemptStatus @default(ASSIGNED)
+  obtainedPoint   Int?
+  Slot            Slot?                 @relation(fields: [slotId], references: [id])
+  // empty for duas / kalmas done in a Mushaf session: it has no lesson, slotId is set instead
+  LessonAttempt   LessonAttempt?        @relation(fields: [lessonAttemptId], references: [id], onDelete: Restrict)
+  isRetake        Boolean               @default(false)
+  isSkipped       Boolean               @default(false)
+  reason          String?
+  completedAt     DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  slotId          Int?
+  lessonAttemptId Int?
+
+  @@index([contentType, studentId])
+}
+
+model ReferAFriend {
+  id                   Int               @id @default(autoincrement())
+  referrerId           Int?
+  Referrer             Student?          @relation(fields: [referrerId], references: [id])
+  RefralGuardianName   String
+  RefralGuardianNumber String
+  RefralGuardianEmail  String
+  RefralStudentsNumber Int
+  comment              String?
+  ReferredStudents     ReferredStudent[]
+  viewed               Boolean?          @default(false)
+  deleted              Boolean           @default(false)
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+}
+
+model ReferredStudent {
+  id          Int            @id @default(autoincrement())
+  StudentName String
+  age         Int
+  Refral      ReferAFriend?  @relation(fields: [refralId], references: [id])
+  refralId    Int?
+  Student     Student?       @relation(fields: [studentId], references: [id])
+  studentId   Int?           @unique
+  status      ReferralStatus @default(PENDING)
+  deleted     Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+// MUSHAF - START
+
+model Mushaf {
+  id             Int                @id @default(autoincrement())
+  title          String?
+  sourceMushafId Int?               @unique // quran.com mushaf id (layout), if mapped
+  Pages          MushafPage[]
+  Chapters       Chapter[]
+  Juzs           Juz[]
+  Enrollment     CourseEnrollment[]
+  Teacher        Teacher[]
+  Slot           Slot[]
+  Image          File?              @relation(fields: [imageId], references: [id])
+  imageId        Int?               @unique
+  deleted        Boolean            @default(false)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+}
+
+// Chapters are NOT tied to a mushaf (all mushafs share the same 114 surahs)
+model Chapter {
+  id                  Int                @id // 1..114 (same as quran.com chapter id)
+  language            String
+  nameArabic          String
+  nameSimple          String
+  nameComplex         String
+  resourceId          String
+  revelationPlace     String?
+  revelationOrder     Int?
+  bismillahPre        Boolean?
+  versesCount         Int
+  verseMapping        Json?
+  Mushaf              Mushaf             @relation(fields: [mushafId], references: [id])
+  mushafId            Int
+  BookMarkedVerses    BookMarkedVerses[]
+  VerseAttempt        VerseAttempt[]
+  CurrentForProgress  MushafProgress[]   @relation("CurrentProgressChapter")
+  CompletedInProgress MushafProgress[]   @relation("CompletedProgressChapters")
+  deleted             Boolean            @default(false)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+}
+
+// ── Division models (Verse → one of each) ────────────────────
+
+model Juz {
+  id                  Int                @id // 1..30
+  juzNumber           Int
+  firstVerseId        Int
+  lastVerseId         Int
+  versesCount         Int
+  verseMapping        Json?
+  Hizbs               Hizb[]
+  mushaf              Mushaf?            @relation(fields: [mushafId], references: [id])
+  mushafId            Int?
+  BookMarkedVerses    BookMarkedVerses[]
+  VerseAttempt        VerseAttempt[]
+  CurrentForProgress  MushafProgress[]   @relation("CurrentProgressJuz")
+  CompletedInProgress MushafProgress[]   @relation("CompletedProgressJuzs")
+  deleted             Boolean            @default(false)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+}
+
+model Hizb {
+  id                  Int                @id // 1..60
+  hizbNumber          Int
+  firstVerseId        Int
+  lastVerseId         Int
+  versesCount         Int
+  verseMapping        Json?
+  BookMarkedVerses    BookMarkedVerses[]
+  VerseAttempt        VerseAttempt[]
+  juzNumber           Int
+  Juz                 Juz                @relation(fields: [juzNumber], references: [id])
+  CurrentForProgress  MushafProgress[]   @relation("CurrentProgressHizb")
+  CompletedInProgress MushafProgress[]   @relation("CompletedProgressHizbs")
+  deleted             Boolean            @default(false)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+}
+
+// ── Pages (layout-specific, so they hang off Mushaf) ─────────
+
+model MushafPage {
+  id                  String             @id @default(cuid())
+  mushafId            Int
+  pageNumber          Int
+  firstVerseId        Int
+  lastVerseId         Int
+  versesCount         Int
+  verseMapping        Json?
+  Mushaf              Mushaf             @relation(fields: [mushafId], references: [id])
+  BookMarkedVerses    BookMarkedVerses[]
+  VerseAttempt        VerseAttempt[]
+  CurrentForProgress  MushafProgress[]   @relation("CurrentProgressPage")
+  CompletedInProgress MushafProgress[]   @relation("CompletedProgressPages")
+  deleted             Boolean            @default(false)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  @@unique([mushafId, pageNumber])
+  @@index([mushafId])
+}
+
+model MushafProgress {
+  id                 Int              @id @default(autoincrement())
+  courseEnrollmentId Int              @unique
+  CourseEnrollment   CourseEnrollment @relation(fields: [courseEnrollmentId], references: [id], onDelete: Cascade)
+  currentPageId      String?
+  CurrentPage        MushafPage?      @relation("CurrentProgressPage", fields: [currentPageId], references: [id])
+  currentChapterId   Int?
+  CurrentChapter     Chapter?         @relation("CurrentProgressChapter", fields: [currentChapterId], references: [id])
+  currentJuzId       Int?
+  CurrentJuz         Juz?             @relation("CurrentProgressJuz", fields: [currentJuzId], references: [id])
+  currentHizbId      Int?
+  CurrentHizb        Hizb?            @relation("CurrentProgressHizb", fields: [currentHizbId], references: [id])
+  CurrentVerseKey    String?
+  CompletedPages     MushafPage[]     @relation("CompletedProgressPages")
+  CompletedChapters  Chapter[]        @relation("CompletedProgressChapters")
+  CompletedJuzs      Juz[]            @relation("CompletedProgressJuzs")
+  CompletedHizbs     Hizb[]           @relation("CompletedProgressHizbs")
+  CompletedVerses    String[]
+  deleted            Boolean          @default(false)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([currentPageId])
+  @@index([currentChapterId])
+  @@index([currentJuzId])
+  @@index([currentHizbId])
+}
+
+// MUSHAF - END
+
+// ---------- Student retention bonus ----------
+// A teacher earns a fixed bonus once a student stays with them for the
+// required number of days (paused while the student is on leave).
+
+enum RetentionBonusStatus {
+  PENDING_APPROVAL
+  APPROVED
+  ON_HOLD
+  REJECTED
+  PAID
+}
+
+// one row per teacher country; "Default" is used for any other / no country.
+// The bonus amount is in Pakistani rupees and is converted to the teacher's
+// own currency (see ExchangeRate) on the day the milestone is reached.
+model RetentionBonusRule {
+  id               Int        @id @default(autoincrement())
+  country          String     @unique
+  // in PKR
+  amount           Float
+  requiredDays     Int        @default(90)
+  // students count from their first class, or from this date if later
+  startDate        DateTime
+  // slot types whose days do not count (progress is kept)
+  pauseSlotTypes   SlotType[] @default([STUDENT_ON_LEAVE])
+  // optional: pay exactly this much in the country's own currency instead
+  fixedLocalAmount Float?
+  active           Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+}
+
+// 1 PKR = ratePerPkr of this currency. Refreshed automatically; a manual
+// rate set by admin is kept until admin switches it back to automatic.
+model ExchangeRate {
+  currency   String   @id
+  ratePerPkr Float
+  manual     Boolean  @default(false)
+  source     String
+  rateDate   DateTime
+  updatedAt  DateTime @updatedAt
+}
+
+// created when a student reaches the milestone; one per teacher and student
+model RetentionBonus {
+  id             Int                  @id @default(autoincrement())
+  Teacher        Teacher              @relation(fields: [teacherId], references: [id])
+  teacherId      Int
+  Student        Student              @relation(fields: [studentId], references: [id])
+  studentId      Int
+  // what the rule was when it was earned
+  country        String
+  currency       String
+  currencySymbol String
+  amount         Float
+  // the Rs amount and the rate it was converted at
+  baseAmount     Float
+  exchangeRate   Float
+  requiredDays   Int
+  countedFrom    DateTime
+  reachedAt      DateTime
+  status         RetentionBonusStatus @default(PENDING_APPROVAL)
+  note           String?
+  reviewedAt     DateTime?
+  ReviewedBy     User?                @relation("retentionBonusReviewer", fields: [reviewedById], references: [id])
+  reviewedById   Int?
+  // "2027-04": the payroll it was paid in
+  payrollMonth   String?
+  paidAt         DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@unique([teacherId, studentId])
+  @@index([status])
+}

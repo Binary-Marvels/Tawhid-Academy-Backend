@@ -1,0 +1,250 @@
+const globalEventTemplate = ({ htmlContent }: { htmlContent: string }) => {
+  return `
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Are you Prepared?</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chewy&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .term_policies {
+        text-decoration: none;
+      }
+
+      .term_policies:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body
+    style="
+      font-family: 'Lora', serif;
+      margin: 0;
+      padding: 0;
+  background-color: #f4f4f4 !important;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      style="
+        background-color: #ffffff !important;
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      "
+    >
+      <!-- Email header -->
+      <tr>
+        <td>
+          <img
+            style="
+              width: 100%;
+              height: auto;
+              display: block;
+              border: 0;
+              line-height: 0;
+              text-decoration: none;
+            "
+            src="${process.env.BACKEND_BASEURL}/templateImage/custom_header.png"
+            alt="Email Banner"
+          />
+        </td>
+      </tr>
+      <!-- Email Body -->
+      <tr>
+        <td style="padding-left: 30px; padding-right: 30px">
+          <div style="padding-top: 30px; padding-bottom: 30px">
+           ${htmlContent}
+          </div>
+        </td>
+      </tr>
+  <!-- Footer -->
+        <tr>
+          <td style="padding: 5px">
+            <table style="width: 100%; border-collapse: collapse">
+              <tr>
+                <td style="width: 5%"></td>
+                <td style="width: 45%; text-align: center">
+                  <img
+                    src="${
+                      process.env.BACKEND_BASEURL
+                    }/templateImage/footerLogo.png"
+                    style="max-width: 100%; height: 70px"
+                  />
+                </td>
+                <td style="width: 45%; text-align: center">
+                  <table style="width: 100%; border-collapse: collapse">
+                    <tr>
+                      <td style="padding: 5px 0; text-align: left">
+                        <img
+                          src="${
+                            process.env.BACKEND_BASEURL
+                          }/templateImage/phone-icon.png"
+                          style="
+                            height: 15px;
+                            width: 15px;
+                            vertical-align: middle;
+                          "
+                        />
+                        <a
+                          href="tel:447480786660"
+                          style="
+                            text-decoration: none;
+                            color: #1a6991;
+                            font-size: clamp(12px, 2vw, 14px);
+                          "
+                          >+44-7480786660</a
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px 0; text-align: left">
+                        <img
+                          src="${
+                            process.env.BACKEND_BASEURL
+                          }/templateImage/whatsappIcon.png"
+                          style="
+                            height: 15px;
+                            width: 15px;
+                            vertical-align: middle;
+                          "
+                        />
+                        <a
+                          href="https://wa.me/447957373794"
+                          style="
+                            text-decoration: none;
+                            color: #1a6991;
+                            font-size: clamp(12px, 2vw, 14px);
+                          "
+                          >+44-7957373794</a
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px 0; text-align: left">
+                        <img
+                          src="${
+                            process.env.BACKEND_BASEURL
+                          }/templateImage/whatsappIcon.png"
+                          style="
+                            height: 15px;
+                            width: 15px;
+                            vertical-align: middle;
+                          "
+                        />
+                        <a
+                          href="https://wa.me/447568003947"
+                          style="
+                            text-decoration: none;
+                            color: #1a6991;
+                            font-size: clamp(12px, 2vw, 14px);
+                          "
+                          >+44-7568003947</a
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px 0; text-align: left">
+                        <div style="display: flex">
+                          <img
+                            src="${
+                              process.env.BACKEND_BASEURL
+                            }/templateImage/email-icon.png"
+                            style="
+                              height: 15px;
+                              width: 15px;
+                              vertical-align: middle;
+                            "
+                          />
+                          <a
+                            href="mailto:support@mytutorhub.co"
+                            style="
+                              text-decoration: none;
+                              color: #1a6991;
+                              padding-left: 7px;
+                              font-size: clamp(12px, 2vw, 14px);
+                            "
+                            >support@mytutorhub.co</a
+                          >
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+                <td style="width: 5%"></td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding: 5px; text-align: center">
+            <h1
+              style="
+                font-family: 'Chewy', cursive;
+                font-size: 24px;
+                margin-bottom: 0px;
+              "
+            >
+              "Together we can achieve more"
+            </h1>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-bottom: 15px; text-align: center">
+            <div
+              style="
+                font-size: 16px;
+                font-style: italic;
+                font-weight: normal;
+                color: blue;
+              "
+            >
+             <a
+                 href="${
+                   process.env.FRONTEND_BASEURL
+                 }/unsubscribe?global=${true}"
+                target="_blank"
+                id="subscribe-link"
+                style="
+                  border: none;
+                  background: none;
+                  padding: 0;
+                  cursor: pointer;
+                  font-size: 14px;
+                  font-style: italic;
+                  color: blue;
+                "
+              >
+                Unsubscribe
+              </a>
+              |
+              <a
+                href="https://oqt-client-sch.vercel.app/terms-policies"
+                target="_blank"
+                style="color: blue; font-size: 14px"
+                >Terms & Policies</a
+              >
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>
+`;
+};
+export { globalEventTemplate };

@@ -1,0 +1,5 @@
+-- AlterEnum
+ALTER TYPE "SlotStatus" ADD VALUE 'RAMADAN_BREAK';
+
+-- AlterEnum
+ALTER TYPE "SlotType" ADD VALUE 'RAMADAN_BREAK';
