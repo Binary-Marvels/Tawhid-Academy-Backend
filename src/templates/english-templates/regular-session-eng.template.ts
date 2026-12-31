@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "../../constants/brand";
 const regularSessionEng = ({
   username,
   time,
@@ -261,14 +262,14 @@ const regularSessionEng = ({
                           "
                         />
                         <a
-                          href="mailto:support@mytutorhub.co"
+                          href="mailto:${SUPPORT_EMAIL}"
                           style="
                             text-decoration: none;
                             color: #1a6991;
                             padding-left: 7px;
                             font-size: clamp(12px, 2vw, 14px);
                           "
-                          >support@mytutorhub.co</a
+                          >${SUPPORT_EMAIL}</a
                         >
                       </div>
                     </td>
@@ -323,7 +324,7 @@ const regularSessionEng = ({
               </a>
             |
             <a
-              href="https://oqt-client-sch.vercel.app/terms-policies"
+              href="${process.env.FRONTEND_BASEURL}/terms-policies"
               target="_blank"
               style="color: blue; font-size: 14px"
               >Terms & Policies</a

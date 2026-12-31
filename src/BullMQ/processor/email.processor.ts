@@ -96,7 +96,7 @@ const sendEmail = async (slot: any) => {
           userEmail: `${student?.Student?.alternateEmail}`,
           username: `${student?.Student?.firstName} ${student?.Student?.lastName}`,
           templateType,
-          mailSubject: ' Important Terms and Policies of MyTutorHub',
+          mailSubject: ' Important Terms and Policies of Tawhid Academy',
         });
       }
     }

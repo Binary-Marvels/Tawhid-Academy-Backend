@@ -65,7 +65,7 @@ const AssessmentTemplate = ({
                 <img
                   style="display: block; max-width: 100%; max-height: 50px"
                   src="${process.env.BACKEND_BASEURL}/templateImage/logo.png"
-                  alt="My Tutor Hub"
+                  alt="Tawhid Academy"
                 />
               </td>
             </tr>
@@ -98,7 +98,7 @@ const AssessmentTemplate = ({
                   <p style="line-height: 0px">Dear ${studentName},</p>
                 </div>
                 <p>
-                  Thank you for attending our demo session with myTutorHub. We
+                  Thank you for attending our demo session with Tawhid Academy. We
                   hope you found it insightful and beneficial.
                 </p>
 
@@ -217,9 +217,9 @@ const AssessmentTemplate = ({
                 "
               >
                 You are receiving this email because you attended a demo session
-                with myTutorHub.
+                with Tawhid Academy.
                 <br />
-                © 2026 myTutorHub. All rights reserved.
+                © 2026 Tawhid Academy. All rights reserved.
               </td>
             </tr>
           </table>

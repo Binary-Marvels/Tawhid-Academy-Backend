@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "../constants/brand";
 const technologyChecklist = ({
   username,
   userEmail,
@@ -90,7 +91,7 @@ const technologyChecklist = ({
                 line-height: 1.6;
               "
             >
-              Welcome to MyTutorHub E-learning is a very effective means to
+              Welcome to Tawhid Academy E-learning is a very effective means to
               study the Quran and learn Arabic. But like any other learning
               environment, it requires preparation and cooperation to maximize
               the benefit and to avoid wasting valuable lesson time. We
@@ -427,14 +428,14 @@ const technologyChecklist = ({
                             "
                           />
                           <a
-                            href="mailto:support@mytutorhub.co"
+                            href="mailto:${SUPPORT_EMAIL}"
                             style="
                               text-decoration: none;
                               color: #1a6991;
                               padding-left: 7px;
                               font-size: clamp(12px, 2vw, 14px);
                             "
-                            >support@mytutorhub.co</a
+                            >${SUPPORT_EMAIL}</a
                           >
                         </div>
                       </td>
@@ -487,7 +488,7 @@ const technologyChecklist = ({
               </a>
               |
               <a
-                href="https://oqt-client-sch.vercel.app/terms-policies"
+                href="${process.env.FRONTEND_BASEURL}/terms-policies"
                 target="_blank"
                 style="color: blue; font-size: 14px"
                 >Terms & Policies</a
