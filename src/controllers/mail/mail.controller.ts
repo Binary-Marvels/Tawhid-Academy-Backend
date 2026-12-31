@@ -291,7 +291,7 @@ async function sendTemplateEmail({
 
     console.log("email details>>>>>>>>>>", email);
     const mailOptions = {
-      from: `"MyTutorHub" <${process.env.EMAIL_USER}>`,
+      from: `"Tawhid Academy" <${process.env.EMAIL_USER}>`,
       to: userEmail,
       subject: subject,
       html: `${htmlContent}`,
@@ -368,7 +368,7 @@ const globalEvent = async (req: Request, res: Response) => {
           },
         });
         const mailOptions = {
-          from: `"MyTutorHub" <${process.env.EMAIL_USER}>`,
+          from: `"Tawhid Academy" <${process.env.EMAIL_USER}>`,
           to: user?.email,
           subject: subject,
           html: globalEventTemplate({ htmlContent }),

@@ -202,9 +202,9 @@ const login = async (req: Request, res: Response) => {
     // const verificationLink = `${process.env.FRONTEND_BASEURL}/email-verification?token=${verificationToken}`;
     // console.log(verificationLink);
     // const mailOptions = {
-    //   from: `"MyTutorHub" <${process.env.EMAIL_USER}>`,
+    //   from: `"Tawhid Academy" <${process.env.EMAIL_USER}>`,
     //   to: user.email,
-    //   subject: "Verify Your Login - MyTutorHub",
+    //   subject: "Verify Your Login - Tawhid Academy",
     //   html: emailVerificationTemplate({
     //     username: user.username,
     //     verificationLink,

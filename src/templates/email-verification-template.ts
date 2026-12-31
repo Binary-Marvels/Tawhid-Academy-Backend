@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "../constants/brand";
 const emailVerificationTemplate = ({
   username,
   verificationLink,
@@ -39,7 +40,7 @@ alt="Banner"/>
 </h2>
 
 <p style="font-size:16px;line-height:1.8;color:#444;">
-We received a request to sign in to your <strong>MyTutorHub</strong> account.
+We received a request to sign in to your <strong>Tawhid Academy</strong> account.
 </p>
 
 <p style="font-size:16px;line-height:1.8;color:#444;">
@@ -106,7 +107,7 @@ please contact our support team immediately.
 
 <p style="font-size:16px;line-height:1.8;color:#444;">
 Thank you,<br/>
-<strong>MyTutorHub Team</strong>
+<strong>Tawhid Academy Team</strong>
 </p>
 
 </td>
@@ -133,8 +134,8 @@ style="height:70px;">
 </div>
 
 <div style="margin:5px 0;">
-📧 <a href="mailto:support@mytutorhub.co" style="color:#1a6991;text-decoration:none;">
-support@mytutorhub.co
+📧 <a href="mailto:${SUPPORT_EMAIL}" style="color:#1a6991;text-decoration:none;">
+${SUPPORT_EMAIL}
 </a>
 </div>
 
@@ -157,7 +158,7 @@ Unsubscribe
 &nbsp; | &nbsp;
 
 <a
-href="https://oqt-client-sch.vercel.app/terms-policies"
+href="${process.env.FRONTEND_BASEURL}/terms-policies"
 style="font-size:14px;color:blue;">
 Terms & Policies
 </a>

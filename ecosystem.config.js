@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'oqt-production-backend',
+      name: 'tawhid-academy-production-backend',
       script: 'npm',
       args: 'start'
     }

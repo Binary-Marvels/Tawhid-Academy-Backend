@@ -1195,7 +1195,7 @@ ${
             username: `${student?.Student?.firstName} ${student?.Student?.lastName}`,
             teacherName: `${teacher?.Teacher?.firstName} ${teacher?.Teacher?.lastName}`,
             templateType,
-            mailSubject: "Your Assessment Session is Confirmed at Mytutorhub",
+            mailSubject: "Your Assessment Session is Confirmed at Tawhid Academy",
             time: formattedTime,
             zoomlink: slot?.zoomlink,
           });

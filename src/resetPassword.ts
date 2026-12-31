@@ -4,7 +4,7 @@ import { UserRole } from '@prisma/client';
 
 const changePassword = async () => {
   try {
-    const password = 'oqt123!!';
+    const password = 'tawhid123!!';
     const hashedPassword = await hashingPassword({ password });
 
     await db.user.updateMany({

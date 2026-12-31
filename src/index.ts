@@ -144,7 +144,7 @@ app.use("/mushaf", quranRoute);
 // -------------------------BullMQ End  here--------------------
 
 app.get("/", async (req, res) => {
-  res.send(`OQT ${process.env.ENV} Server is running successfully!`);
+  res.send(`Tawhid Academy ${process.env.ENV} Server is running successfully!`);
 });
 
 // app.get("/update-users", async (req, res) => {

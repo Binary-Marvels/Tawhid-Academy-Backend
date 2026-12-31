@@ -1,3 +1,4 @@
+import { INVOICES_EMAIL, SUPPORT_EMAIL } from "../constants/brand";
 const TermsAndPolicies = ({
   username,
   userEmail,
@@ -80,7 +81,7 @@ const TermsAndPolicies = ({
               font-weight: 400;
             "
           >
-            Welcome to My Tutor Hub! <br />Important policies and procedures
+            Welcome to Tawhid Academy! <br />Important policies and procedures
             related to class cancellation, re-schedule & payment of fees.
           </p>
         </td>
@@ -146,7 +147,7 @@ const TermsAndPolicies = ({
               "
             >
               If you are unable to make payments due to financial hardship,
-              please contact us on invoices@mytutorhub.co
+              please contact us on ${INVOICES_EMAIL}
             </li>
             <li
               style="
@@ -156,7 +157,7 @@ const TermsAndPolicies = ({
                 padding-bottom: 15px;
               "
             >
-              My Tutor Hub maintains a fund for sponsoring students who are
+              Tawhid Academy maintains a fund for sponsoring students who are
               going through financial hardship and depending on your
               circumstances, funds can be allocated towards your fees.
             </li>
@@ -452,14 +453,14 @@ const TermsAndPolicies = ({
                             "
                           />
                           <a
-                            href="mailto:support@mytutorhub.co"
+                            href="mailto:${SUPPORT_EMAIL}"
                             style="
                               text-decoration: none;
                               color: #1a6991;
                               padding-left: 7px;
                               font-size: clamp(12px, 2vw, 14px);
                             "
-                            >support@mytutorhub.co</a
+                            >${SUPPORT_EMAIL}</a
                           >
                         </div>
                       </td>
@@ -512,7 +513,7 @@ const TermsAndPolicies = ({
               </a>
               |
               <a
-                href="https://oqt-client-sch.vercel.app/terms-policies"
+                href="${process.env.FRONTEND_BASEURL}/terms-policies"
                 target="_blank"
                 style="color: blue; font-size: 14px"
                 >Terms & Policies</a

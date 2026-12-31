@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "../../constants/brand";
 const whatToExpectInDemoEng = ({
   username,
   userEmail,
@@ -70,10 +71,10 @@ const whatToExpectInDemoEng = ({
               line-height: 1.6;
             "
           >
-            Welcome to MyTutorHub, <br />
-            Thank you for signing up with My Tutor Hub. We wanted to reach out
-            to welcome you & help you prepare for your upcoming demo Session. My
-            tutor hub is an innovative and informative teaching platform that
+            Welcome to Tawhid Academy, <br />
+            Thank you for signing up with Tawhid Academy. We wanted to reach out
+            to welcome you & help you prepare for your upcoming demo Session. Tawhid
+            Academy is an innovative and informative teaching platform that
             appropriately amplifies your subject learnings.
             <br />
             In order to prepare for the Assessment Class, you are required to
@@ -356,14 +357,14 @@ const whatToExpectInDemoEng = ({
                           "
                         />
                         <a
-                          href="mailto:support@mytutorhub.co"
+                          href="mailto:${SUPPORT_EMAIL}"
                           style="
                             text-decoration: none;
                             color: #1a6991;
                             padding-left: 7px;
                             font-size: clamp(12px, 2vw, 14px);
                           "
-                          >support@mytutorhub.co</a
+                          >${SUPPORT_EMAIL}</a
                         >
                       </div>
                     </td>
@@ -416,7 +417,7 @@ const whatToExpectInDemoEng = ({
               </a>
             |
             <a
-              href="https://oqt-client-sch.vercel.app/terms-policies"
+              href="${process.env.FRONTEND_BASEURL}/terms-policies"
               target="_blank"
               style="color: blue; font-size: 14px"
               >Terms & Policies</a

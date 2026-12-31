@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "../constants/brand";
 const whatToExpectInDemo = ({
   username,
   userEmail,
@@ -48,7 +49,7 @@ const whatToExpectInDemo = ({
               line-height: 0;
               text-decoration: none;
             "
-            src="${process.env.BACKEND_BASEURL}/templateImage/welcome-to-tutorhub.png"
+            src="${process.env.BACKEND_BASEURL}/templateImage/welcome-to-tawhid-academy.png"
             alt="Email Banner"
           />
         </td>
@@ -66,9 +67,9 @@ const whatToExpectInDemo = ({
               line-height: 1.6;
             "
           >
-            Welcome to Mytutorhub, Thank you for signing up with Mytutorhub. We
+            Welcome to Tawhid Academy, Thank you for signing up with Tawhid Academy. We
             wanted to reach out to welcome you & help you prepare for your demo
-            Session. Mytutorhub is a modern teaching platform that will simplify
+            Session. Tawhid Academy is a modern teaching platform that will simplify
             your learning. <br /><br />In order to prepare for the Assessment
             Class, you are required to download the Zoom video app.
           </p>
@@ -351,14 +352,14 @@ const whatToExpectInDemo = ({
                             "
                           />
                           <a
-                            href="mailto:support@mytutorhub.co"
+                            href="mailto:${SUPPORT_EMAIL}"
                             style="
                               text-decoration: none;
                               color: #1a6991;
                               padding-left: 7px;
                               font-size: clamp(12px, 2vw, 14px);
                             "
-                            >support@mytutorhub.co</a
+                            >${SUPPORT_EMAIL}</a
                           >
                         </div>
                       </td>
@@ -411,7 +412,7 @@ const whatToExpectInDemo = ({
               </a>
               |
               <a
-                href="https://oqt-client-sch.vercel.app/terms-policies"
+                href="${process.env.FRONTEND_BASEURL}/terms-policies"
                 target="_blank"
                 style="color: blue; font-size: 14px"
                 >Terms & Policies</a
